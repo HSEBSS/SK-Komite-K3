@@ -156,7 +156,7 @@ function chunks(data) {
       box(c,x+logoW,y+topH,w-logoW-metaW,formH);
       fitted(c,'FORM',x+logoW,y+topH,w-logoW-metaW,formH,12,true);
       box(c,x,y+topH+formH,w-metaW,titleH);
-      fitted(c,'APPROVAL SHEET',x,y+topH+formH,w-metaW,titleH,13,true);
+      fitted(c,data.isHistory?'APPROVAL SHEET — ARSIP VERSI SEBELUMNYA':'APPROVAL SHEET',x,y+topH+formH,w-metaW,titleH,13,true);
       const f=data.form||{}, meta=[['No. Dok',f.number],['Revisi',f.revision],['Tanggal',f.date],['Halaman',(pi+1)+' dari '+pages.length]];
       const mx=x+w-metaW,mh=(formH+titleH)/4;
       meta.forEach(([label,value],i)=>{
@@ -181,7 +181,7 @@ function chunks(data) {
       }
       const endY=gridY+48+bands*SLOT;
       leftFit(c,'Data per: '+txt(data.generatedAt),x+3,endY+13,w-6,8,MUTED);
-      const warning=data.versionChanged?'PERHATIAN: dokumen telah berubah; approval yang tercatat perlu ditinjau terhadap versi SK.':data.requestorMissing?'Requestor belum ditemukan secara unik di Master; tanggal dan tanda tangan tetap kosong.':'';
+      const warning=data.isHistory?'ARSIP SK '+txt(data.historyVersionLabel)+' — Tanda tangan ini bukan persetujuan SK aktif.':data.versionChanged?'PERHATIAN: dokumen telah berubah; approval yang tercatat perlu ditinjau terhadap versi SK.':data.requestorMissing?'Requestor belum ditemukan secara unik di Master; tanggal dan tanda tangan tetap kosong.':'';
       if(warning)leftFit(c,warning,x+3,endY+28,w-6,8,'#a34520');
       result.push(cv);
     }
@@ -219,11 +219,12 @@ function chunks(data) {
     append('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
     const all=new Uint8Array(length);let at=0;for(const p of parts){all.set(p,at);at+=p.length;}return all;
   }
-  function save(canvases,generatedAt){
+  function save(canvases,generatedAt,historyVersion){
     const bytes=pdfBytes(canvases),file=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(file);
     const a=document.createElement('a'),stamp=String(generatedAt||'').slice(0,10).replace(/[^0-9-]/g,'');
-    a.href=url;a.download='Approval_Sheet_Komite_K3'+(stamp?'_'+stamp:'')+'.pdf';
+    a.href=url;a.download='Approval_Sheet_Komite_K3'+(historyVersion?'_ARSIP_'+String(historyVersion).replace(/[^0-9]/g,''):'')+(stamp?'_'+stamp:'')+'.pdf';
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
   }
   root.K3ApprovalSheet={renderPages,pdfBytes,save};
 })(typeof window!=='undefined'?window:globalThis);
+
