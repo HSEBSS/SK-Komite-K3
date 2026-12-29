@@ -104,24 +104,23 @@ function chunks(data) {
     box(c,x,y,cw,DATE_H);box(c,x,y+DATE_H,cw,SIGN_H);box(c,x,y+DATE_H+SIGN_H,cw,NAME_H);
     const historical=!!p&&p.status==='PREVIOUSLY_APPROVED', signed=!!p&&(p.status==='APPROVED'||historical);
     const date=signed?dateParts(p.at):['-',''];
-    fitted(c,(historical?'TTD lama: ':'Date : ')+date[0],x,y,cw,14,8,false,historical?'#a36b16':INK,2);
-    if(date[1])fitted(c,date[1],x,y+13,cw,12,7.4,false,MUTED,1);
+    fitted(c,'Date : '+date[0],x,y,cw,14,8,false,historical?'#986018':INK,2);
+    if(date[1])fitted(c,date[1],x,y+13,cw,12,7.4,false,historical?'#986018':MUTED,1);
     if(!p)return slot;
     const proof=await loadSignature(p,cache,env);
     if(signed){
-      const color=historical?'#9b6215':GREEN;
-      const label=historical?'TTD VERSI LAMA':'APPROVED';
-      const reserved=historical?32:24;
+      // Older signatures retain the original evidence only; the brown date and
+      // footer distinguish them. Never stamp APPROVED for a new revision.
+      const reserved=historical?10:24;
       if(proof){
         const scale=Math.min((cw-10)/proof.w,(SIGN_H-reserved)/proof.h);
         const iw=proof.w*scale,ih=proof.h*scale;
-        c.drawImage(proof.im,proof.x,proof.y,proof.w,proof.h,x+(cw-iw)/2,y+DATE_H+(SIGN_H-reserved-ih)/2,iw,ih);
-        fitted(c,label,x,y+DATE_H+SIGN_H-(historical?29:15),cw,14,7.8,true,color,1);
+        c.drawImage(proof.im,proof.x,proof.y,proof.w,proof.h,x+(cw-iw)/2,y+DATE_H+(SIGN_H-(historical?0:14)-ih)/2,iw,ih);
+        if(!historical)fitted(c,'APPROVED',x,y+DATE_H+SIGN_H-15,cw,14,7.8,true,GREEN,1);
       }else{
-        fitted(c,label,x,y+DATE_H+14,cw,20,8.2,true,color,2);
-        fitted(c,'Bukti TTD tidak tersedia / tidak valid',x,y+DATE_H+35,cw,30,7.5,false,'#a34520',3);
+        if(!historical)fitted(c,'APPROVED',x,y+DATE_H+14,cw,20,8.2,true,GREEN,2);
+        fitted(c,'Bukti TTD tidak tersedia / tidak valid',x,y+DATE_H+(historical?26:35),cw,30,7.5,false,'#a34520',3);
       }
-      if(historical)fitted(c,'KONFIRMASI ULANG',x,y+DATE_H+SIGN_H-15,cw,14,7.2,true,color,1);
     }else{
       fitted(c,'MENUNGGU',x,y+DATE_H+37,cw,22,8,false,MUTED,1);
     }
@@ -188,7 +187,7 @@ function chunks(data) {
       leftFit(c,'Data per: '+txt(data.generatedAt),x+3,endY+13,w-6,8,MUTED);
       const warning=data.isHistory?'ARSIP SK '+txt(data.historyVersionLabel)+' — Tanda tangan ini bukan persetujuan SK aktif.':data.versionChanged?'PERHATIAN: dokumen telah berubah; approval yang tercatat perlu ditinjau terhadap versi SK.':data.requestorMissing?'Requestor belum ditemukan secara unik di Master; tanggal dan tanda tangan tetap kosong.':'';
       if(warning)leftFit(c,warning,x+3,endY+28,w-6,8,'#a34520');
-      if(!data.isHistory&&data.previousApproved)leftFit(c,'TTD VERSI LAMA = bukti persetujuan sebelumnya; belum menyetujui SK aktif. Konfirmasi ulang diperlukan.',x+3,endY+(warning?42:28),w-6,8,'#9b6215');
+      if(!data.isHistory&&data.previousApproved)leftFit(c,'Tanggal cokelat: persetujuan sebelum revisi.',x+3,endY+(warning?42:28),w-6,8,MUTED);
       result.push(cv);
     }
     return result;
