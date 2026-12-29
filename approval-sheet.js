@@ -47,17 +47,33 @@
     if(!m)return [v||'-',''];
     return [Number(m[3])+' '+(months[Number(m[2])-1]||m[2])+' '+m[1],m[4]?m[4]+' WIB':''];
   }
-  function chunks(data){
-    const departments=Array.isArray(data.departments)?data.departments:[];
-    const groups=departments.length?departments:[{title:'Dept.',people:[]}];
-    const pages=[];
-    for(let offset=0;offset<groups.length;offset+=PER_GROUP){
-      const cols=groups.slice(offset,offset+PER_GROUP);
-      const n=Math.max(1,...cols.map(g=>(g.people||[]).length));
-      for(let row=0;row<n;row+=PER_PAGE)pages.push({cols,row,bands:Math.min(PER_PAGE,n-row)});
-    }
-    return pages;
+  
+function chunks(data) {
+  const groups = (data.departments || [])
+    .filter(g => (g.people || []).length > 0);
+
+  const cols = groups.length
+    ? groups
+    : [{ title: 'Departemen', people: [] }];
+
+  const n = Math.max(
+    1,
+    ...cols.map(g => g.people.length)
+  );
+
+  const pages = [];
+
+  for (let row = 0; row < n; row += PER_PAGE) {
+    pages.push({
+      cols,
+      row,
+      bands: Math.min(PER_PAGE, n - row)
+    });
   }
+
+  return pages;
+}
+
   function browserImage(src){
     return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});
   }
