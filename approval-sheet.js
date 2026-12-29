@@ -79,7 +79,7 @@ function chunks(data) {
     return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});
   }
   async function loadSignature(p,cache,env){
-    if(!p||p.status!=='APPROVED'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.signature||''))return null;
+    if(!p||!['APPROVED','PREVIOUSLY_APPROVED'].includes(p.status)||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.signature||''))return null;
     if(!cache.has(p.signature)){
       const promise=(env.loadImage||browserImage)(p.signature).then(im=>{
         const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
@@ -102,21 +102,26 @@ function chunks(data) {
   async function drawSlot(c,p,x,y,cw,cache,env){
     const DATE_H=26,SIGN_H=96,NAME_H=29,slot=DATE_H+SIGN_H+NAME_H;
     box(c,x,y,cw,DATE_H);box(c,x,y+DATE_H,cw,SIGN_H);box(c,x,y+DATE_H+SIGN_H,cw,NAME_H);
-    const date=p&&p.status==='APPROVED'?dateParts(p.at):['-',''];
-    fitted(c,'Date : '+date[0],x,y,cw,14,8,false,INK,2);
+    const historical=!!p&&p.status==='PREVIOUSLY_APPROVED', signed=!!p&&(p.status==='APPROVED'||historical);
+    const date=signed?dateParts(p.at):['-',''];
+    fitted(c,(historical?'TTD lama: ':'Date : ')+date[0],x,y,cw,14,8,false,historical?'#a36b16':INK,2);
     if(date[1])fitted(c,date[1],x,y+13,cw,12,7.4,false,MUTED,1);
     if(!p)return slot;
     const proof=await loadSignature(p,cache,env);
-    if(p.status==='APPROVED'){
+    if(signed){
+      const color=historical?'#9b6215':GREEN;
+      const label=historical?'TTD VERSI LAMA':'APPROVED';
+      const reserved=historical?32:24;
       if(proof){
-        const scale=Math.min((cw-10)/proof.w,(SIGN_H-24)/proof.h);
+        const scale=Math.min((cw-10)/proof.w,(SIGN_H-reserved)/proof.h);
         const iw=proof.w*scale,ih=proof.h*scale;
-        c.drawImage(proof.im,proof.x,proof.y,proof.w,proof.h,x+(cw-iw)/2,y+DATE_H+(SIGN_H-14-ih)/2,iw,ih);
-        fitted(c,'APPROVED',x,y+DATE_H+SIGN_H-15,cw,14,7.8,true,GREEN,1);
+        c.drawImage(proof.im,proof.x,proof.y,proof.w,proof.h,x+(cw-iw)/2,y+DATE_H+(SIGN_H-reserved-ih)/2,iw,ih);
+        fitted(c,label,x,y+DATE_H+SIGN_H-(historical?29:15),cw,14,7.8,true,color,1);
       }else{
-        fitted(c,'APPROVED',x,y+DATE_H+22,cw,18,8.2,true,GREEN,1);
-        fitted(c,'Bukti TTD tidak tersedia / tidak valid',x,y+DATE_H+43,cw,30,7.5,false,'#a34520',4);
+        fitted(c,label,x,y+DATE_H+14,cw,20,8.2,true,color,2);
+        fitted(c,'Bukti TTD tidak tersedia / tidak valid',x,y+DATE_H+35,cw,30,7.5,false,'#a34520',3);
       }
+      if(historical)fitted(c,'KONFIRMASI ULANG',x,y+DATE_H+SIGN_H-15,cw,14,7.2,true,color,1);
     }else{
       fitted(c,'MENUNGGU',x,y+DATE_H+37,cw,22,8,false,MUTED,1);
     }
@@ -134,7 +139,7 @@ function chunks(data) {
     if(!logo){try{logo=await env.loadImage(BSS_LOGO_DATA_URL);defaultLogo=true;}catch(_){}}
     for(let pi=0;pi<pages.length;pi++){
       const {cols,row,bands}=pages[pi];
-      const SLOT=151,HEAD=185,H=HEAD+bands*SLOT+42;
+      const SLOT=151,HEAD=185,H=HEAD+bands*SLOT+58;
       const cv=env.createCanvas();cv.width=Math.round(W*SCALE);cv.height=Math.round(H*SCALE);
       const c=cv.getContext('2d');c.scale(SCALE,SCALE);c.fillStyle='#fff';c.fillRect(0,0,W,H);
       const x=1,y=1,w=W-2,logoW=92,metaW=173,topH=27,formH=27,titleH=28;
@@ -183,6 +188,7 @@ function chunks(data) {
       leftFit(c,'Data per: '+txt(data.generatedAt),x+3,endY+13,w-6,8,MUTED);
       const warning=data.isHistory?'ARSIP SK '+txt(data.historyVersionLabel)+' — Tanda tangan ini bukan persetujuan SK aktif.':data.versionChanged?'PERHATIAN: dokumen telah berubah; approval yang tercatat perlu ditinjau terhadap versi SK.':data.requestorMissing?'Requestor belum ditemukan secara unik di Master; tanggal dan tanda tangan tetap kosong.':'';
       if(warning)leftFit(c,warning,x+3,endY+28,w-6,8,'#a34520');
+      if(!data.isHistory&&data.previousApproved)leftFit(c,'TTD VERSI LAMA = bukti persetujuan sebelumnya; belum menyetujui SK aktif. Konfirmasi ulang diperlukan.',x+3,endY+(warning?42:28),w-6,8,'#9b6215');
       result.push(cv);
     }
     return result;
