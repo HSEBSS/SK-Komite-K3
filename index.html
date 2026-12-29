@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <script src="config.js"></script>
-<script src="approval-sheet.js?v=4.2-single-sheet"></script>
+<script src="approval-sheet.js?v=4.3-summary"></script>
 <style>
 :root{--bg:#f2f5f3;--ink:#17332e;--muted:#65756f;--green:#176b51;--deep:#143c37;--line:#dce5df;--white:#fff;--shadow:0 16px 50px #123a2b12;--radius:20px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",Arial,sans-serif;font-size:14px;padding-bottom:112px}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #71af90;outline-offset:3px}a{color:var(--green)}.shell{max-width:1200px;margin:auto;padding:0 28px}
@@ -42,7 +42,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}.head{height:76px;dis
 .approval-paper{background:#fff;min-width:1140px;width:100%;display:block;box-shadow:0 2px 12px #182e2510;margin:0 auto 14px;border-radius:2px;height:auto}
 .approval-paper:last-child{margin-bottom:0}
 .approval-placeholder{min-height:140px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}
-.badge-prior{background:#fff2df;color:#845500}
+.date-prior{color:#986018}
 .approval-note{font-size:12px;color:var(--muted);margin:0;padding:12px 20px;line-height:1.5}
 .approval-detail{border-top:1px solid var(--line);background:#fff}.approval-detail summary{padding:14px 20px;font-weight:650;cursor:pointer;color:var(--deep)}
 .approval-detail .tablehead{padding:0 20px 12px;justify-content:space-between}
@@ -61,13 +61,13 @@ header{background:#fff;border-bottom:1px solid var(--line)}.head{height:76px;dis
 <div id="warn" class="warning" role="alert"></div>
 <section class="metrics" aria-label="Ringkasan persetujuan">
 <div class="metric"><label>Anggota terdaftar</label><b id="total">—</b><small>Master Komite K3</small></div>
-<div class="metric approved"><label>Sudah approved · SK aktif</label><b id="approved">—</b><div class="progress"><span id="bar"></span></div><small id="percent">Memuat…</small></div>
-<div class="metric"><label>Belum approved · SK aktif</label><b id="pending">—</b><small>Menunggu tanda tangan</small></div>
+<div class="metric approved"><label>Sudah approved · semua revisi</label><b id="approved">—</b><div class="progress"><span id="bar"></span></div><small id="percent">Memuat…</small></div>
+<div class="metric"><label>Belum pernah approved</label><b id="pending">—</b><small>Menunggu tanda tangan</small></div>
 </section>
 <section class="card" id="document"><div class="cardhead"><div><h2>Surat Keputusan</h2><p>Pembentukan Komite Keselamatan dan Kesehatan Kerja</p></div><a class="linkbtn" id="docOpen" target="_blank" rel="noopener noreferrer">Buka dokumen ↗</a></div><div class="docwrap"><iframe class="docframe" title="Pratinjau SK Pembentukan Komite K3" id="docFrame" src="about:blank" referrerpolicy="no-referrer"></iframe></div><div class="docfoot">Jika pratinjau tidak tampil, pilih Buka dokumen dan pastikan Anda memiliki akses Google Docs.</div></section>
 <section class="card" id="approvals"><div class="cardhead"><div><h2>Approval Sheet</h2><p id="listInfo">Memuat data terbaru…</p></div><div class="approval-actions"><button type="button" id="refresh" class="linkbtn" title="Muat ulang">↻ Refresh</button><button type="button" id="downloadPDF" class="primary download" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg> <span id="downloadLabel">Download PDF</span></button></div></div>
 <div id="approvalStatus" class="approval-note" role="status">Memuat Approval Sheet…</div><div id="approvalForm" class="approval-scroll"><div class="approval-placeholder">Memuat data persetujuan…</div></div>
-<details class="approval-detail"><summary id="listSummary">Daftar persetujuan dan tanda tangan sebelumnya</summary><div class="tablehead"><input type="search" id="search" class="search" placeholder="Cari nama / departemen" aria-label="Cari nama atau departemen"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Departemen</th><th>Status</th><th>Tanggal approval</th></tr></thead><tbody id="tbody"><tr><td colspan="4" class="empty loading">Memuat daftar persetujuan…</td></tr></tbody></table></div></details></section>
+<details class="approval-detail"><summary id="listSummary">Daftar persetujuan (semua revisi)</summary><div class="tablehead"><input type="search" id="search" class="search" placeholder="Cari nama / departemen" aria-label="Cari nama atau departemen"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Departemen</th><th>Status</th><th>Tanggal approval</th></tr></thead><tbody id="tbody"><tr><td colspan="4" class="empty loading">Memuat daftar persetujuan…</td></tr></tbody></table></div></details></section>
 <div class="footer">Departemen HSE · PT Bina Sarana Sukses</div>
 </main>
 <div class="dock-wrap" id="dockWrap" hidden><nav class="dock" aria-label="Menu utama"><button class="nav" type="button" data-scroll="document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/></svg>Dokumen</button><button class="nav" type="button" data-scroll="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Persetujuan</button><button type="button" id="openApproval" class="primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/><path d="M20 12v8H4V4h12"/></svg>Approve & Tanda Tangan</button></nav></div>
@@ -107,12 +107,21 @@ async function rpc(name,...args){
     return r;
   }finally{clearTimeout(timer);}
 }
+// V4.2 API returns mutually exclusive current and previous approvals for eligible NIKs.
+// Count both for signature-collection progress, without changing current revision approval.
+function approvalCounts(d){
+  const total=Math.max(0,Number(d.total)||0);
+  const current=Math.min(total,Math.max(0,Number(d.approved)||0));
+  const previous=Math.min(total-current,Math.max(0,Number(d.previousApproved)||0));
+  const recorded=current+previous;
+  return {total,current,previous,recorded,pending:total-recorded,pct:total?Math.round(100*recorded/total):0};
+}
 function applyDashboard(d){
   state.dashboard=d;state.rows=d.rows.concat(Array.isArray(d.previousRows)?d.previousRows:[]);state.version=d.version;
-  $('total').textContent=d.total;$('approved').textContent=d.approved;$('pending').textContent=d.pending;
-  const pct=d.total?Math.round(100*d.approved/d.total):0;
-  $('bar').style.width=pct+'%';$('percent').textContent=pct+'% selesai';
-  $('listInfo').textContent=d.approved+' approval SK aktif'+(d.previousApproved?' • '+d.previousApproved+' TTD versi sebelumnya':'');
+  const count=approvalCounts(d);
+  $('total').textContent=count.total;$('approved').textContent=count.recorded;$('pending').textContent=count.pending;
+  $('bar').style.width=count.pct+'%';$('percent').textContent=count.pct+'% tercatat · '+count.current+' SK aktif';
+  $('listInfo').textContent=count.recorded+' tanda tangan tercatat';
   $('warn').textContent=d.versionChanged?'Dokumen sudah berubah setelah ada persetujuan. Persetujuan baru ditahan sampai admin HSE meninjau versi.':(!d.total?'Master anggota belum diisi atau belum ada NIK unik yang valid. Hubungi admin HSE.':'');
   $('warn').classList.toggle('show',!!$('warn').textContent);
   showRows();
@@ -151,7 +160,7 @@ async function loadApprovalSheet(download=false){
   if(download&&sheetBusy)return;
   const seq=++sheetSequence, tokenAtStart=accessToken;
   sheetBusy=true;approvalData=null;approvalCanvases=[];$('downloadPDF').disabled=true;
-  $('listSummary').textContent='Daftar persetujuan dan tanda tangan sebelumnya';showRows();
+  $('listSummary').textContent='Daftar persetujuan (semua revisi)';showRows();
   $('approvalForm').replaceChildren(el('div','Memuat data persetujuan…','approval-placeholder'));
   $('downloadLabel').textContent=download?'Menyiapkan PDF…':'Download PDF';
   $('approvalStatus').textContent=download?'Mengambil nama, waktu, dan tanda tangan terbaru…':'Memuat Approval Sheet…';
@@ -165,15 +174,14 @@ async function loadApprovalSheet(download=false){
     if(seq!==sheetSequence||accessToken!==tokenAtStart)return;
     approvalData=d;approvalCanvases=forms;
     const currentPeople=[d.request,...d.departments.flatMap(g=>g.people||[])].filter(Boolean);
-    const currentCount=state.dashboard?state.dashboard.approved:currentPeople.filter(p=>p.status==='APPROVED').length;
+    const currentCount=currentPeople.filter(p=>p.status==='APPROVED').length;
     const priorCount=currentPeople.filter(p=>p.status==='PREVIOUSLY_APPROVED').length;
-    $('listInfo').textContent=currentCount+' approval SK aktif'+(priorCount?' • '+priorCount+' TTD versi sebelumnya':'');
-    $('listSummary').textContent='Daftar persetujuan dan tanda tangan sebelumnya';
+    $('listInfo').textContent=(currentCount+priorCount)+' tanda tangan tercatat';
+    $('listSummary').textContent='Daftar persetujuan (semua revisi)';
     showRows();
     forms.forEach((cv,i)=>{cv.className='approval-paper';cv.setAttribute('role','img');cv.setAttribute('aria-label','Approval Sheet halaman '+(i+1));});
     $('approvalForm').replaceChildren(...forms);
     const warnings=[];
-    if(priorCount)warnings.push('TTD versi lama ditampilkan di kolom yang sama; konfirmasi ulang diperlukan untuk SK aktif.');
     if(d.requestorMissing)warnings.push('Fahri Firmansyah belum ditemukan secara unik di Master.');
     if(d.versionChanged)warnings.push('Dokumen telah berubah sejak ada approval; mohon review.');
     $('approvalStatus').textContent='Data per '+d.generatedAt+' • '+forms.length+' halaman • Geser untuk melihat seluruh kolom.'+(warnings.length?' '+warnings.join(' '):'');
@@ -194,7 +202,7 @@ function showRows(){
   const rows=source.filter(r=>(r.name+' '+r.department).toLowerCase().includes(term));
   const tb=$('tbody');tb.replaceChildren();
   if(!rows.length){const tr=el('tr'),td=el('td',term?'Tidak ada hasil pencarian.':(state.dashboard?'Belum ada persetujuan yang tercatat.':'Data belum dapat dimuat.'),'empty');td.colSpan=4;tr.append(td);tb.append(tr);return;}
-  rows.forEach(r=>{const tr=el('tr');tr.append(el('td',r.name),el('td',r.department));const status=el('td'),badge=el('span',r.status==='PREVIOUSLY_APPROVED'?'TTD versi lama · konfirmasi ulang':'✓ Approved',r.status==='PREVIOUSLY_APPROVED'?'badge badge-prior':'badge');status.append(badge);tr.append(status,el('td',r.at));tb.append(tr);});
+  rows.forEach(r=>{const tr=el('tr');tr.append(el('td',r.name),el('td',r.department));const status=el('td'),badge=el('span','✓ Approved','badge');status.append(badge);const date=el('td',r.at,r.status==='PREVIOUSLY_APPROVED'?'date-prior':'');if(r.status==='PREVIOUSLY_APPROVED')date.title='Persetujuan sebelum revisi';tr.append(status,date);tb.append(tr);});
 }
 async function refresh(showToast=false){
   if(state.loading||!accessToken)return;
