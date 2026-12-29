@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <script src="config.js"></script>
-<script src="approval-sheet.js?v=3.1-logo"></script>
+<script src="approval-sheet.js?v=4.1-history"></script>
 <style>
 :root{--bg:#f2f5f3;--ink:#17332e;--muted:#65756f;--green:#176b51;--deep:#143c37;--line:#dce5df;--white:#fff;--shadow:0 16px 50px #123a2b12;--radius:20px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",Arial,sans-serif;font-size:14px;padding-bottom:112px}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #71af90;outline-offset:3px}a{color:var(--green)}.shell{max-width:1200px;margin:auto;padding:0 28px}
@@ -42,6 +42,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}.head{height:76px;dis
 .approval-paper{background:#fff;min-width:1140px;width:100%;display:block;box-shadow:0 2px 12px #182e2510;margin:0 auto 14px;border-radius:2px;height:auto}
 .approval-paper:last-child{margin-bottom:0}
 .approval-placeholder{min-height:140px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}
+.history-toolbar{display:flex;align-items:center;gap:12px;padding:10px 20px 0;flex-wrap:wrap}.history-toolbar label{font-size:13px;font-weight:650;color:var(--deep)}.history-toolbar select{max-width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--deep);font:inherit;font-size:13px}.history-toolbar[hidden]{display:none}
 .approval-note{font-size:12px;color:var(--muted);margin:0;padding:12px 20px;line-height:1.5}
 .approval-detail{border-top:1px solid var(--line);background:#fff}.approval-detail summary{padding:14px 20px;font-weight:650;cursor:pointer;color:var(--deep)}
 .approval-detail .tablehead{padding:0 20px 12px;justify-content:space-between}
@@ -60,13 +61,14 @@ header{background:#fff;border-bottom:1px solid var(--line)}.head{height:76px;dis
 <div id="warn" class="warning" role="alert"></div>
 <section class="metrics" aria-label="Ringkasan persetujuan">
 <div class="metric"><label>Anggota terdaftar</label><b id="total">—</b><small>Master Komite K3</small></div>
-<div class="metric approved"><label>Sudah approved</label><b id="approved">—</b><div class="progress"><span id="bar"></span></div><small id="percent">Memuat…</small></div>
-<div class="metric"><label>Belum approved</label><b id="pending">—</b><small>Menunggu tanda tangan</small></div>
+<div class="metric approved"><label>Sudah approved · SK aktif</label><b id="approved">—</b><div class="progress"><span id="bar"></span></div><small id="percent">Memuat…</small></div>
+<div class="metric"><label>Belum approved · SK aktif</label><b id="pending">—</b><small>Menunggu tanda tangan</small></div>
 </section>
 <section class="card" id="document"><div class="cardhead"><div><h2>Surat Keputusan</h2><p>Pembentukan Komite Keselamatan dan Kesehatan Kerja</p></div><a class="linkbtn" id="docOpen" target="_blank" rel="noopener noreferrer">Buka dokumen ↗</a></div><div class="docwrap"><iframe class="docframe" title="Pratinjau SK Pembentukan Komite K3" id="docFrame" src="about:blank" referrerpolicy="no-referrer"></iframe></div><div class="docfoot">Jika pratinjau tidak tampil, pilih Buka dokumen dan pastikan Anda memiliki akses Google Docs.</div></section>
 <section class="card" id="approvals"><div class="cardhead"><div><h2>Approval Sheet</h2><p id="listInfo">Memuat data terbaru…</p></div><div class="approval-actions"><button type="button" id="refresh" class="linkbtn" title="Muat ulang">↻ Refresh</button><button type="button" id="downloadPDF" class="primary download" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg> <span id="downloadLabel">Download PDF</span></button></div></div>
+<div id="historyToolbar" class="history-toolbar" hidden><label for="revisionSelect">Versi Approval Sheet</label><select id="revisionSelect"><option value="">SK aktif</option></select></div>
 <div id="approvalStatus" class="approval-note" role="status">Memuat Approval Sheet…</div><div id="approvalForm" class="approval-scroll"><div class="approval-placeholder">Memuat data persetujuan…</div></div>
-<details class="approval-detail"><summary>Daftar nama yang sudah approved</summary><div class="tablehead"><input type="search" id="search" class="search" placeholder="Cari nama / departemen" aria-label="Cari nama atau departemen"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Departemen</th><th>Status</th><th>Tanggal approval</th></tr></thead><tbody id="tbody"><tr><td colspan="4" class="empty loading">Memuat daftar persetujuan…</td></tr></tbody></table></div></details></section>
+<details class="approval-detail"><summary id="listSummary">Daftar nama yang sudah approved — SK aktif</summary><div class="tablehead"><input type="search" id="search" class="search" placeholder="Cari nama / departemen" aria-label="Cari nama atau departemen"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Departemen</th><th>Status</th><th>Tanggal approval</th></tr></thead><tbody id="tbody"><tr><td colspan="4" class="empty loading">Memuat daftar persetujuan…</td></tr></tbody></table></div></details></section>
 <div class="footer">Departemen HSE · PT Bina Sarana Sukses</div>
 </main>
 <div class="dock-wrap" id="dockWrap" hidden><nav class="dock" aria-label="Menu utama"><button class="nav" type="button" data-scroll="document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/></svg>Dokumen</button><button class="nav" type="button" data-scroll="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Persetujuan</button><button type="button" id="openApproval" class="primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/><path d="M20 12v8H4V4h12"/></svg>Approve & Tanda Tangan</button></nav></div>
@@ -82,7 +84,7 @@ const $=id=>document.getElementById(id);
 const state={dashboard:null,rows:[],nik:'',version:'',drawing:false,ink:0,busy:false,loading:false,modalVersion:''};
 let toastTimer, focusBefore;
 let accessToken='';
-let approvalData=null,approvalCanvases=[],sheetSequence=0,sheetBusy=false;
+let approvalData=null,approvalCanvases=[],sheetSequence=0,sheetBusy=false,selectedHistory='';
 const apiUrl=(window.K3_CONFIG||{}).API_URL||'';
 function getStoredToken(){try{return sessionStorage.getItem('bss_k3_invite')||'';}catch(e){return '';}}
 function storeToken(t){try{if(t)sessionStorage.setItem('bss_k3_invite',t);else sessionStorage.removeItem('bss_k3_invite');}catch(e){}}
@@ -95,7 +97,7 @@ function gateReset(msg){
 }
 async function rpc(name,...args){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(apiUrl)||apiUrl.includes('GANTI_DEPLOYMENT_ID'))throw Error('URL API belum dikonfigurasi.');
-  const data=name==='checkNIK'?{nik:args[0],version:args[1]}:name==='submitApproval'?args[0]:{};
+  const data=name==='checkNIK'?{nik:args[0],version:args[1]}:name==='submitApproval'?args[0]:name==='getApprovalSheet'?{historyVersion:args[0]||''}:{};
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
   try{
     const res=await fetch(apiUrl,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...data,action:name,token:accessToken}),signal:controller.signal});
@@ -140,7 +142,7 @@ function message(id,text){const el=$(id);el.textContent=text||'';el.classList.to
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
 function clearApprovalSheet(){
-  sheetSequence++;sheetBusy=false;approvalData=null;approvalCanvases=[];
+  sheetSequence++;sheetBusy=false;approvalData=null;approvalCanvases=[];selectedHistory='';$('historyToolbar').hidden=true;$('revisionSelect').replaceChildren(new Option('SK aktif',''));
   $('downloadPDF').disabled=true;$('downloadLabel').textContent='Download PDF';
   $('approvalForm').replaceChildren(el('div','Memuat data persetujuan…','approval-placeholder'));
   $('approvalStatus').textContent='Memuat Approval Sheet…';
@@ -148,42 +150,54 @@ function clearApprovalSheet(){
 async function loadApprovalSheet(download=false){
   if(!accessToken)return;
   if(download&&sheetBusy)return;
-  const seq=++sheetSequence, tokenAtStart=accessToken;
-  sheetBusy=true;approvalData=null;approvalCanvases=[];$('downloadPDF').disabled=true;
+  const seq=++sheetSequence, tokenAtStart=accessToken,historyAtStart=selectedHistory;
+  sheetBusy=true;approvalData=null;approvalCanvases=[];$('downloadPDF').disabled=true;$('revisionSelect').disabled=true;
+  $('listSummary').textContent=historyAtStart?'Daftar nama yang approved — arsip ini':'Daftar nama yang sudah approved — SK aktif';showRows();
+  $('approvalForm').replaceChildren(el('div','Memuat data persetujuan…','approval-placeholder'));
   $('downloadLabel').textContent=download?'Menyiapkan PDF…':'Download PDF';
   $('approvalStatus').textContent=download?'Mengambil nama, waktu, dan tanda tangan terbaru…':'Memuat Approval Sheet…';
   try{
-    const d=await rpc('getApprovalSheet');
+    const d=await rpc('getApprovalSheet',historyAtStart);
     if(seq!==sheetSequence||accessToken!==tokenAtStart)return;
     if(d.code==='UNAUTHORIZED')return;
-    if(d.code!=='OK'||!Array.isArray(d.departments)||!d.request)throw Error('API Approval Sheet belum tersedia.');
+    if(d.code!=='OK'||!Array.isArray(d.departments)||!d.request||(historyAtStart&&(!d.isHistory||String(d.version)!==historyAtStart)))throw Error('API Approval Sheet atau riwayat belum tersedia.');
     if(!window.K3ApprovalSheet)throw Error('File approval-sheet.js belum tersedia.');
     const forms=await K3ApprovalSheet.renderPages(d,{logoUrl:(window.K3_CONFIG||{}).LOGO_URL});
     if(seq!==sheetSequence||accessToken!==tokenAtStart)return;
     approvalData=d;approvalCanvases=forms;
+    const history=Array.isArray(d.historyVersions)?d.historyVersions:[];
+    const select=$('revisionSelect');
+    select.replaceChildren(new Option('SK aktif',''),...history.map(h=>new Option('Arsip '+h.label+' ('+h.approved+' approved)',h.version)));
+    $('historyToolbar').hidden=!history.length;select.value=historyAtStart;
+    $('listInfo').textContent=d.isHistory?d.historyApproved+' approval pada versi sebelumnya':(state.dashboard?state.dashboard.rows.length:0)+' anggota menyetujui SK aktif'+(history.length?' • '+history.length+' versi arsip tersedia':'');
+    $('listSummary').textContent=d.isHistory?'Daftar nama yang approved — arsip ini':'Daftar nama yang sudah approved — SK aktif';
+    showRows();
     forms.forEach((cv,i)=>{cv.className='approval-paper';cv.setAttribute('role','img');cv.setAttribute('aria-label','Approval Sheet halaman '+(i+1));});
     $('approvalForm').replaceChildren(...forms);
     const warnings=[];
-    if(d.requestorMissing)warnings.push('Fahri Firmansyah belum ditemukan secara unik di Master.');
+    if(d.isHistory)warnings.push('ARSIP versi '+d.historyVersionLabel+'. Tanda tangan pada dokumen lama, bukan persetujuan SK aktif. Hanya penandatangan yang tercatat ditampilkan.');
+    else if(d.requestorMissing)warnings.push('Fahri Firmansyah belum ditemukan secara unik di Master.');
     if(d.versionChanged)warnings.push('Dokumen telah berubah sejak ada approval; mohon review.');
     $('approvalStatus').textContent='Data per '+d.generatedAt+' • '+forms.length+' halaman • Geser untuk melihat seluruh kolom.'+(warnings.length?' '+warnings.join(' '):'');
-    if(download){K3ApprovalSheet.save(forms,d.generatedAt);toast('PDF Approval Sheet disiapkan.');}
+    if(download){K3ApprovalSheet.save(forms,d.generatedAt,d.isHistory?d.version:'');toast('PDF Approval Sheet disiapkan.');}
   }catch(e){
     if(seq!==sheetSequence||accessToken!==tokenAtStart)return;
-    $('approvalForm').replaceChildren(el('div','Approval Sheet belum dapat dimuat. Pastikan API V3 telah di-deploy, kemudian Refresh.','approval-placeholder'));
+    $('approvalForm').replaceChildren(el('div','Approval Sheet belum dapat dimuat. Pastikan API terbaru telah di-deploy, kemudian Refresh.','approval-placeholder'));
     $('approvalStatus').textContent='Data/bukti tanda tangan belum berhasil dimuat.';
     if(download)toast('PDF belum dapat dibuat. Silakan refresh dan coba lagi.');
   }finally{
-    if(seq===sheetSequence&&accessToken===tokenAtStart){sheetBusy=false;$('downloadLabel').textContent='Download PDF';$('downloadPDF').disabled=!approvalCanvases.length;}
+    if(seq===sheetSequence&&accessToken===tokenAtStart){sheetBusy=false;$('revisionSelect').disabled=false;$('downloadLabel').textContent=approvalData&&approvalData.isHistory?'Download PDF Arsip':'Download PDF';$('downloadPDF').disabled=!approvalCanvases.length;}
   }
 }
 $('downloadPDF').onclick=()=>loadApprovalSheet(true);
+$('revisionSelect').onchange=()=>{selectedHistory=$('revisionSelect').value;loadApprovalSheet(false);};
 function showRows(){
   const term=$('search').value.trim().toLowerCase();
-  const rows=state.rows.filter(r=>(r.name+' '+r.department).toLowerCase().includes(term));
+  const source=selectedHistory?(approvalData&&approvalData.isHistory?[approvalData.request,...approvalData.departments.flatMap(g=>g.people||[])].filter(r=>r&&r.status==='APPROVED'):[]):state.rows;
+  const rows=source.filter(r=>(r.name+' '+r.department).toLowerCase().includes(term));
   const tb=$('tbody');tb.replaceChildren();
   if(!rows.length){const tr=el('tr'),td=el('td',term?'Tidak ada hasil pencarian.':(state.dashboard?'Belum ada persetujuan yang tercatat.':'Data belum dapat dimuat.'),'empty');td.colSpan=4;tr.append(td);tb.append(tr);return;}
-  rows.forEach(r=>{const tr=el('tr');tr.append(el('td',r.name),el('td',r.department));const status=el('td'),badge=el('span','✓ Approved','badge');status.append(badge);tr.append(status,el('td',r.at));tb.append(tr);});
+  rows.forEach(r=>{const tr=el('tr');tr.append(el('td',r.name),el('td',r.department));const status=el('td'),badge=el('span',selectedHistory?'✓ Approved (arsip)':'✓ Approved','badge');status.append(badge);tr.append(status,el('td',r.at));tb.append(tr);});
 }
 async function refresh(showToast=false){
   if(state.loading||!accessToken)return;
@@ -239,3 +253,4 @@ if(invite)enter(invite);
 </script>
 </body>
 </html>
+
